@@ -102,8 +102,7 @@ in-context robot-learning research such as *GPT-Policy*
 ([arXiv:2609.19138](https://arxiv.org/abs/2609.19138)). All code in this
 repository is an original implementation written for this project; no
 source, prompts or calibration data were copied from that or any other
-codebase. No license has been chosen for this repository yet — add one
-before sharing or reusing it elsewhere.
+codebase. This repository is released under the [MIT License](LICENSE).
 
 ## Safety
 
