@@ -82,6 +82,12 @@ class GPTCodexPolicy(Policy):
         if self._history:
             parts.append("Conversation so far:\n" + "\n".join(self._history[-_HISTORY_WINDOW:]))
         parts.append(f"New observation: {self._observation_text(observation)}")
+        if observation.image_jpeg is not None:
+            # Say so: the history above is text only, which reads as "no camera".
+            parts.append(
+                "The live camera frame for this new observation is attached as the last image. "
+                "Images from earlier steps are not resent."
+            )
         parts.append(
             'Respond with exactly one JSON object: {"name": "...", "arguments": {...}}. No other text.'
         )
@@ -126,10 +132,18 @@ class GPTCodexPolicy(Policy):
             command += ["--model", self._model]
         for image_path in image_paths:
             command += ["--image", str(image_path)]
-        command.append(prompt)
+        # "--" stops the variadic --image from taking the prompt as another file.
+        command += ["--", prompt]
         try:
+            # codex exec appends piped stdin to the prompt, so it waits for EOF
+            # forever if it inherits a stream the caller never closes.
             completed = subprocess.run(
-                command, capture_output=True, text=True, timeout=self._timeout_s, check=False
+                command,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                timeout=self._timeout_s,
+                check=False,
             )
         except FileNotFoundError as exc:
             raise PolicyError(f"codex executable not found: {self._executable!r}") from exc

@@ -9,10 +9,12 @@ module top level, so `phyai_icl` imports and tests cleanly without
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 from ..base import Robot, RobotError, RobotState, ToolResult
 from .gripper import RobotiqGripper
+from .transforms import compose, invert
 
 
 class UR5Robot(Robot):
@@ -32,6 +34,9 @@ class UR5Robot(Robot):
         gripper: bool = True,
         gripper_port: int = 63352,
         camera: Any | None = None,
+        tcp_offset: list[float] | None = None,
+        flange_from_camera: list[float] | None = None,
+        camera_intrinsics: dict[str, float] | None = None,
     ) -> None:
         self._ip = ip
         self._home_joints = list(home_joints)
@@ -44,6 +49,11 @@ class UR5Robot(Robot):
         self._use_gripper = gripper
         self._gripper_port = gripper_port
         self._camera = camera
+        self._tcp_offset = _pose_or_none("tcp_offset", tcp_offset)
+        self._flange_from_camera = _pose_or_none("camera.flange_from_camera", flange_from_camera)
+        self._camera_intrinsics = dict(camera_intrinsics) if camera_intrinsics else None
+        self._active_tcp_offset: list[float] | None = None
+        self._previous_tcp_offset: list[float] | None = None
         self._rtde_c: Any = None
         self._rtde_r: Any = None
         self._gripper_client: RobotiqGripper | None = None
@@ -74,6 +84,9 @@ class UR5Robot(Robot):
             gripper=config.get("gripper", True),
             gripper_port=config.get("gripper_port", 63352),
             camera=camera,
+            tcp_offset=config.get("tcp_offset"),
+            flange_from_camera=(camera_config or {}).get("flange_from_camera"),
+            camera_intrinsics=(camera_config or {}).get("intrinsics"),
         )
 
     def connect(self) -> None:
@@ -86,6 +99,7 @@ class UR5Robot(Robot):
             ) from exc
         self._rtde_c = rtde_control.RTDEControlInterface(self._ip)
         self._rtde_r = rtde_receive.RTDEReceiveInterface(self._ip)
+        self._apply_tcp_offset()
         if self._use_gripper:
             self._gripper_client = RobotiqGripper(self._ip, self._gripper_port)
             self._gripper_client.connect()
@@ -100,6 +114,9 @@ class UR5Robot(Robot):
         if self._camera is not None:
             self._camera.close()
         if self._rtde_c is not None:
+            if self._previous_tcp_offset is not None:
+                self._rtde_c.setTcp(self._previous_tcp_offset)
+                self._previous_tcp_offset = None
             self._rtde_c.stopScript()
             self._rtde_c = None
         self._rtde_r = None
@@ -107,14 +124,21 @@ class UR5Robot(Robot):
     def get_state(self) -> RobotState:
         self._require_connected()
         gripper_position = self._gripper_client.position() if self._gripper_client else 1.0
+        tcp_pose = list(self._rtde_r.getActualTCPPose())
+        extra: dict[str, Any] = {
+            "robot_mode": self._rtde_r.getRobotMode(),
+            "safety_mode": self._rtde_r.getSafetyMode(),
+        }
+        if self._flange_from_camera is not None:
+            flange = compose(tcp_pose, invert(self._active_tcp_offset))
+            extra["camera_pose"] = compose(flange, self._flange_from_camera)
+        if self._camera_intrinsics is not None:
+            extra["camera_intrinsics"] = self._camera_intrinsics
         return RobotState(
             joint_positions_rad=list(self._rtde_r.getActualQ()),
-            tcp_pose=list(self._rtde_r.getActualTCPPose()),
+            tcp_pose=tcp_pose,
             gripper_position=gripper_position,
-            extra={
-                "robot_mode": self._rtde_r.getRobotMode(),
-                "safety_mode": self._rtde_r.getSafetyMode(),
-            },
+            extra=extra,
         )
 
     def capture_image(self) -> bytes | None:
@@ -194,6 +218,21 @@ class UR5Robot(Robot):
         self._gripper_client.move(position, speed=speed, force=force)
         return ToolResult("set_gripper", self.get_state(), {"note": note})
 
+    def _apply_tcp_offset(self) -> None:
+        """Make the controller's TCP the configured one, remembering what it replaced."""
+        if self._tcp_offset is None and self._flange_from_camera is None:
+            return
+        current = list(self._rtde_c.getTCPOffset())
+        if self._tcp_offset is None:
+            self._active_tcp_offset = current
+            return
+        if not self._rtde_c.setTcp(self._tcp_offset):
+            raise RobotError(f"controller rejected tcp_offset {self._tcp_offset}")
+        self._previous_tcp_offset = current
+        self._active_tcp_offset = self._tcp_offset
+        # The receive feed reports the new TCP a few control cycles later.
+        time.sleep(0.1)
+
     def _require_connected(self) -> None:
         if self._rtde_c is None or self._rtde_r is None:
             raise RobotError("ur5 robot is not connected")
@@ -207,3 +246,11 @@ class UR5Robot(Robot):
                     f"joint {index} target {value:.3f} rad is outside the configured limit "
                     f"[{lower:.3f}, {upper:.3f}]"
                 )
+
+
+def _pose_or_none(name: str, value: list[float] | None) -> list[float] | None:
+    if value is None:
+        return None
+    if len(value) != 6:
+        raise RobotError(f"{name} must have 6 elements: x, y, z, rx, ry, rz")
+    return [float(v) for v in value]

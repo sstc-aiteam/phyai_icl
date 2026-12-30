@@ -23,6 +23,9 @@ imports and runs without them (see `MockRobot` for development and tests).
 | Home pose | `home_joints` | A safe joint configuration the arm starts every run from and returns to on `home`. |
 | Joint limits | `joint_limits_rad` | Rejected before any `moveJ`/`home`, not just logged. |
 | Workspace floor | `min_tcp_z_m` | Any `move_to` target with `pose[2]` below this is rejected before planning. Set it a few millimetres above the working surface. |
+| Fingertip offset | `tcp_offset` | Flange-to-fingertip pose `[x, y, z, rx, ry, rz]`. Set as the controller's TCP on connect and restored on close, so `move_to` and `tcp_pose` refer to the fingertips and `min_tcp_z_m` is a fingertip floor. Omit to keep the controller's own TCP. `move_joints` and `home` are not checked against the floor. |
+| Camera mounting | `camera.flange_from_camera` | Flange-to-camera pose from a hand-eye calibration. Adds `camera_pose` (base frame) to each observation. |
+| Camera intrinsics | `camera.intrinsics` | `{"fx", "fy", "cx", "cy"}` in pixels at the configured resolution. Passed to the policy as `camera_intrinsics`. |
 | Gripper | `gripper`, `gripper_port` | Robotiq driver on the controller, default TCP port `63352`. Set `gripper: false` if none is attached; `set_gripper` then always fails loudly instead of silently doing nothing. |
 | Camera | `camera` | Omit entirely (or leave `null`) to run without images; the policy still runs, just blind. |
 

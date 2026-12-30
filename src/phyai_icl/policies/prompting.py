@@ -20,7 +20,9 @@ At each step you receive one observation: the live joint positions
 (radians), the tool centre point (TCP) pose as [x, y, z, rx, ry, rz]
 (metres and axis-angle radians, robot base frame), the normalized gripper
 opening (0 = closed, 1 = open), an optional camera image, and the result of
-your previous action.
+your previous action. If the state includes camera_pose, it is the camera's
+pose in the same base frame (x right, y down, z along the view direction);
+use it with camera_intrinsics (pixels) to relate image points to the robot.
 
 Respond with exactly one tool call per turn, choosing from:
 {schema.prompt_catalog()}
