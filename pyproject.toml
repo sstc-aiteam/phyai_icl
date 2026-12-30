@@ -12,7 +12,7 @@ dependencies = ["Pillow>=10"]
 
 [project.optional-dependencies]
 ur5 = ["ur-rtde>=1.5"]
-realsense = ["pyrealsense2"]
+realsense = ["pyrealsense2", "numpy>=1.24"]
 openai = ["openai>=1.40"]
 anthropic = ["anthropic>=0.34"]
 lerobot = ["pandas>=2", "pyarrow>=14", "opencv-python-headless>=4"]

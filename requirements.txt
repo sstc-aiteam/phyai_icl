@@ -1,0 +1,28 @@
+# Everything phyai-icl can use, for Python 3.10 on the lab's aarch64 Jetson:
+#   .venv/bin/pip install -r requirements.txt
+# The optional groups are defined in pyproject.toml.
+
+# core
+Pillow>=10
+
+# UR5 arm and RealSense camera: the versions that have driven the real arm.
+# ur-rtde has no aarch64 wheel, so pip builds it from source (needs CMake and Boost).
+ur-rtde==1.6.5
+pyrealsense2==2.58.4.10922
+numpy>=1.24
+
+# policy backends that call an API (the Codex CLI backend needs neither)
+openai>=1.40
+anthropic>=0.34
+
+# LeRobot reference episodes
+pandas>=2
+pyarrow>=14
+opencv-python-headless>=4
+
+# development
+pytest>=8
+ruff>=0.6
+
+# this package
+-e .
