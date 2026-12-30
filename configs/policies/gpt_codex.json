@@ -1,0 +1,6 @@
+{
+  "kind": "gpt_codex",
+  "executable": "codex",
+  "model": null,
+  "timeout_s": 180
+}

@@ -1,0 +1,7 @@
+{
+  "kind": "gpt_api",
+  "model": "gpt-4o",
+  "api_key": null,
+  "base_url": null,
+  "max_output_tokens": 1024
+}

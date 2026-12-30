@@ -1,0 +1,8 @@
+{
+  "kind": "lerobot_episode",
+  "path": "REPLACE_WITH_DATASET_ROOT",
+  "episode_index": 0,
+  "num_keyframes": 6,
+  "camera": null,
+  "description": null
+}

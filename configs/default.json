@@ -1,0 +1,6 @@
+{
+  "robot": {"kind": "mock", "min_tcp_z_m": 0.05},
+  "policy": {"kind": "gpt_api", "model": "gpt-4o"},
+  "max_steps": 30,
+  "record_dir": "var/runs"
+}

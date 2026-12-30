@@ -1,0 +1,21 @@
+{
+  "kind": "ur5",
+  "ip": "REPLACE_WITH_ROBOT_IP",
+  "home_joints": [0.0, -1.5708, 0.0, -1.5708, 0.0, 0.0],
+  "joint_limits_rad": [
+    [-6.28, 6.28],
+    [-6.28, 6.28],
+    [-3.14, 3.14],
+    [-6.28, 6.28],
+    [-6.28, 6.28],
+    [-6.28, 6.28]
+  ],
+  "min_tcp_z_m": 0.05,
+  "default_speed_m_s": 0.1,
+  "default_accel_m_s2": 0.3,
+  "default_joint_speed_rad_s": 0.3,
+  "default_joint_accel_rad_s2": 0.6,
+  "gripper": true,
+  "gripper_port": 63352,
+  "camera": {"serial": null, "width": 640, "height": 480, "fps": 30, "jpeg_quality": 85}
+}
