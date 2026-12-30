@@ -62,6 +62,20 @@ Copy `configs/examples/ur5_gpt_codex.json` or `ur5_gpt_api.json` to a
 machine-specific file and fill in `ip`, `home_joints` and `min_tcp_z_m`
 before running for real.
 
+## Helper scripts
+
+For measuring a scene and resetting it between runs. They use the same driver
+and run config as `phyai-icl` (default `configs/my-ur5.json`).
+
+```bash
+python scripts/look.py --out var/look.png --pixel 286,165 --z 0.075   # no motion
+python scripts/move_object.py --pick 0.457,0.012,0.0722 --place 0.587,-0.022,0.11
+python scripts/go_home.py
+```
+
+The last two move the arm and ask for confirmation first (`--yes` skips it).
+`move_object.py` checks only the height floor, not obstacles.
+
 ## Safety
 
 This is a research control loop talking to a real arm. Verify calibration,
