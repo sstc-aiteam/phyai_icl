@@ -79,7 +79,7 @@ src/phyai_icl/
 configs/              robot/policy/reference config snippets and full example run configs
 docs/                  UR5 bring-up, policy setup, reference context, extension guide
 scripts/check_ur5.py   read-only UR5 connectivity/safety check
-scripts/               also: look.py (camera frame + pixel to base point), move_object.py, go_home.py
+scripts/               also: look.py (camera frame + pixel to base point), move_object.py, go_home.py, open_trash_lid.py
 tests/                 loop, schema, config, reference and MockRobot tests (no hardware/keys needed)
 ```
 

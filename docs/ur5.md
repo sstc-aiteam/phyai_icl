@@ -76,6 +76,23 @@ python scripts/go_home.py
 The last two move the arm and ask for confirmation first (`--yes` skips it).
 `move_object.py` checks only the height floor, not obstacles.
 
+### Opening the trash can lid
+
+`open_trash_lid.py` repeats one specific task: lifting the black trash can lid
+past upright by replaying a demonstration from `var/ref/open_trashcan_black3`
+(not in the repository). It does not query a policy. It needs the `ur5`,
+`realsense` and `lerobot` extras.
+
+```bash
+python scripts/open_trash_lid.py measure   # moves; then fill in var/trash_lid/picks.json
+python scripts/open_trash_lid.py plan      # no motion
+python scripts/open_trash_lid.py lift      # moves; then look at var/trash_lid/compare.png
+python scripts/open_trash_lid.py finish    # moves; `backout` instead if the rim was missed
+```
+
+Keep someone at the emergency stop. The path is checked for reachability and
+height, not for obstacles.
+
 ## Safety
 
 This is a research control loop talking to a real arm. Verify calibration,
